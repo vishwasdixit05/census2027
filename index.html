@@ -46,23 +46,24 @@ const questions=`पूरा नाम क्या है?|What is this person
 वर्तमान में विवाहित महिला ने पिछले साल कितने जीवित बच्चों को जन्म दिया?|For currently married women, how many babies were born alive over the past year?
 कोविड का टीका कहाँ लगा था?|Where did they receive a COVID vaccine?
 कितने बैंक खाते हैं? केवल गिनती लिखें|How many bank accounts do they have? Count only
-क्या मोबाइल नंबर तैयार है?|Is their mobile number ready?
-क्या आधार नंबर तैयार है?|Is their Aadhaar number ready?
-क्या मतदाता पहचान पत्र का नंबर तैयार है?|Is their voter card number ready?
-क्या भारतीय पासपोर्ट का नंबर तैयार है?|Is their Indian passport number ready?
+संपर्क नंबर (वैकल्पिक)|Contact number (optional)
+क्या आधार कार्ड है?|Do they have an Aadhaar card?
+क्या मतदाता पहचान पत्र है?|Do they have a voter ID card?
+क्या भारतीय पासपोर्ट है?|Do they have an Indian passport?
 क्या उनके पास ड्राइविंग लाइसेंस है?|Do they have a driving licence?`.split('\n').map(x=>x.split('|'))
 const $=s=>document.querySelector(s),card=$('#card'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let en=0,page=-1,people=[],chn='',cn='',size=1,editing=false
-const t=(a,b)=>en?b:a,member=i=>t('सदस्य ','Member ')+(i+1),yes=['हाँ|Yes','नहीं|No','लागू नहीं|Does not apply'],choices={3:['पुरुष|Male','महिला|Female','अन्य|Other'],5:['अविवाहित|Never married','विवाहित|Married','विधवा या विधुर|Widowed','तलाकशुदा|Divorced','अलग रह रहे हैं|Separated'],18:yes,24:yes,36:yes,37:yes,38:yes,39:yes,40:yes}
+const t=(a,b)=>en?b:a,member=i=>t('सदस्य ','Member ')+(i+1),yes=['हाँ|Yes','नहीं|No','लागू नहीं|Does not apply'],choices={3:['पुरुष|Male','महिला|Female','अन्य|Other'],5:['अविवाहित|Never married','विवाहित|Married','विधवा या विधुर|Widowed','तलाकशुदा|Divorced','अलग रह रहे हैं|Separated'],18:yes,24:yes,37:yes,38:yes,39:yes,40:yes}
+const localNumbers=new WeakMap()
 function answer(q,v){return v&&choices[q]?choices[q][v-1].split('|')[en]:v}
 function render(){
 document.documentElement.lang=en?'en':'hi'
 $('#lang').textContent=t('English','हिन्दी')
 $('#help').textContent=t('मदद के लिए कॉल करें','Call for help')+' · 9336463647'
-$('#notice').innerHTML=t('निजी अभ्यास पत्र • सरकारी जनगणना नहीं','Independent worksheet • Not a government form')+'<br><a target="_blank" rel="noopener" href="https://se.census.gov.in/">'+t('सरकारी पोर्टल खोलें','Open official portal')+' ↗</a>'
+$('#notice').innerHTML=t('निजी अभ्यास पत्र • सरकारी जनगणना नहीं','Independent worksheet • Not a government form')
 $('#msg').textContent=''
 if(page<0){
-card.innerHTML=`<em>${t('जनगणना 2027 की तैयारी','Census 2027 preparation')}</em><h1>${t('घर की जानकारी','Your household')}</h1><p>${t('यह सरकारी फ़ॉर्म नहीं है। हर सदस्य के लिए 40 सवाल हैं। WhatsApp पर साझा करना आपकी मर्ज़ी है। टैब बंद या रिफ्रेश करने पर मिट जाएंगे।','Unofficial practice only. Each person has 40 questions. WhatsApp sharing is optional. Refreshing or closing clears answers.')}</p>
+card.innerHTML=`<em>${t('जनगणना 2027 की तैयारी','Census 2027 preparation')}</em><h1>${t('घर की जानकारी','Your household')}</h1><p>${t('यह सरकारी फ़ॉर्म नहीं है। हर सदस्य के लिए 40 सवाल हैं। WhatsApp पर साझा करना आपकी मर्ज़ी है। टैब बंद या रिफ्रेश करने पर उत्तर मिट जाएंगे।','Unofficial practice only. Each person has 40 questions. WhatsApp sharing is optional. Refreshing or closing clears answers.')}</p>
 <form autocomplete="off"><label>${t('CHN नंबर','CHN number')}<input id="chn" maxlength="30" required pattern="[A-Za-z0-9\\/._\\-]+" placeholder="0012" value="${esc(chn)}"></label>
 <label for="size" style="margin-bottom:0">${t('घर में कितने लोग हैं?','How many people live here?')}</label><div class="count"><button type="button" id="minus" aria-label="${t('घटाएँ','Decrease')}">−</button><input id="size" type="number" min="1" max="100" required value="${size}"><button type="button" id="plus" aria-label="${t('बढ़ाएँ','Increase')}">+</button></div>
 <label>${t('घर का CN नंबर (यदि पता हो)','House CN number (optional)')}<input id="cn" maxlength="30" pattern="[A-Za-z0-9\\/._\\-]+" value="${esc(cn)}"></label>
@@ -72,14 +73,32 @@ $('#minus').onclick=()=>$('#size').stepDown()
 $('form').onsubmit=e=>{e.preventDefault();readHome();if(size<people.length&&!confirm(t('हटाए गए सदस्यों के उत्तर मिट जाएंगे। आगे बढ़ें?','Remove the extra members and their answers?')))return
 people=Array.from({length:size},(_,i)=>people[i]||Array(40).fill(''));page=0;editing=false;render()}
 }else if(page<people.length*40){
-let i=Math.floor(page/40),q=page%40+1,v=people[i][q-1],opts=choices[q]
+let i=Math.floor(page/40),q=page%40+1,v=people[i][q-1],opts=choices[q],doc=q>=37&&q<=39
 card.innerHTML=`<div class="row"><em>${member(i)} / ${people.length}</em><small>${t('सवाल','Question')} ${q} / 40</small></div><progress max="40" value="${q}"></progress><small style="overflow-wrap:anywhere">${esc(people[i][0])}</small>
 <form autocomplete="off"><h1><label for="value">${questions[q-1][en]}</label></h1>
-${q>=36&&q<=39?'<p class="note">'+t('नंबर यहाँ न लिखें। केवल सरकारी पोर्टल पर दें।','Keep the number private. Enter it only on the official portal.')+'</p>':''}
-${opts?'<select id="value"><option value="">'+t('चुनें','Select')+'</option>'+opts.map((o,j)=>'<option value="'+(j+1)+'">'+o.split('|')[en]+'</option>').join('')+'</select>':'<input id="value" maxlength="300" '+([6,31,32,33,35].includes(q)?'type="number" min="0" max="150"':'')+' placeholder="'+(q===4?t('05/03/1998, 28 वर्ष','05/03/1998, 28 years'):t('यहाँ लिखें','Type here'))+'">'}
+${q===36?'<p class="note">'+t('अगर आपके पास संपर्क नंबर है तो यहाँ लिख सकते हैं। नहीं है तो कोई बात नहीं, आगे बढ़ें।','If you have a contact number, you can enter it here. It’s fine to skip this step.')+'</p>':''}
+${doc?`<label><input type="checkbox" id="value"> ${t('हाँ, यह दस्तावेज़ है','Yes, they have this document')}</label>
+<div id="extra" hidden><label>${t('दस्तावेज़ नंबर (वैकल्पिक)','Document number (optional)')}<input id="docnum" autocomplete="off" spellcheck="false" maxlength="24" inputmode="${q===37?'numeric':'text'}"></label>
+<p class="note">${t('चाहें तो नंबर लिखें या खाली छोड़ दें। नंबर केवल इसी टैब में रहेगा। WhatsApp पर सिर्फ़ दस्तावेज़ होने की जानकारी चुन सकते हैं।','You can enter the number or leave it blank. It stays in this tab. Only document availability can be selected for WhatsApp.')}</p></div>`:q===36?`<input id="value" type="tel" autocomplete="off" maxlength="20" placeholder="+91 …">`:
+opts?'<select id="value"><option value="">'+t('चुनें','Select')+'</option>'+opts.map((o,j)=>'<option value="'+(j+1)+'">'+o.split('|')[en]+'</option>').join('')+'</select>':'<input id="value" maxlength="300" '+([6,31,32,33,35].includes(q)?'type="number" min="0" max="150"':'')+' placeholder="'+(q===4?t('05/03/1998, 28 वर्ष','05/03/1998, 28 years'):t('यहाँ लिखें','Type here'))+'">'}
 <p>${t('लागू नहीं है या बताना नहीं चाहते? खाली छोड़कर आगे बढ़ें।','Skip any question by leaving it blank.')}</p><div class="row"><button type="button" id="back">← ${t('पीछे','Back')}</button><button class="go">${editing||page===people.length*40-1?t('उत्तर जाँचें','Review'):q===40?t('अगला सदस्य','Next person'):t('आगे','Next')} →</button></div></form>`
+if(doc){
+const row=people[i],numbers=localNumbers.get(row)||{}
+localNumbers.set(row,numbers)
+const toggle=$('#value'),field=$('#docnum')
+toggle.checked=v==='1'
+$('#extra').hidden=!toggle.checked
+field.value=numbers[q]||''
+field.oninput=()=>{numbers[q]=field.value}
+toggle.onchange=()=>{
+ row[q-1]=toggle.checked?'1':''
+ $('#extra').hidden=!toggle.checked
+ if(!toggle.checked){delete numbers[q];field.value=''}
+}
+}else{
 $('#value').value=v
 $('#value').oninput=e=>people[i][q-1]=e.target.value
+}
 $('#back').onclick=()=>{page=editing?people.length*40:page-1;editing=false;render()}
 $('form').onsubmit=e=>{e.preventDefault();page=editing?people.length*40:page+1;editing=false;render()}
 }else review()
@@ -95,7 +114,7 @@ ${people.map((a,i)=>'<details><summary>'+member(i)+' · '+esc(a[0])+' ('+a.filte
 <div id="panel" hidden>
 <h2>${t('संदेश जाँचें','Review message')}</h2>
 <p class="note">${t('प्राप्तकर्ता • विश्वास दीक्षित, 9336463647। यह निजी सहायता है। यह सरकारी जनगणना में जमा नहीं होगा।','Recipient • Vishwas Dixit, 9336463647. This is private assistance. It does not submit an official census response.')}</p>
-<p>${t('शुरुआत में केवल घर का सारांश है। किसी का उत्तर जोड़ने से पहले उनकी अनुमति लें। पहचान पत्र या बैंक नंबर न भेजें।','Only the household summary is included initially. Get permission before adding anyone’s answers. Keep ID and bank numbers private.')}</p>
+<p>${t('शुरुआत में केवल घर का सारांश है। किसी का उत्तर जोड़ने से पहले उनकी अनुमति लें। दस्तावेज़ के नंबर संदेश में शामिल नहीं होते।','Only the household summary is included initially. Get permission before adding anyone’s answers. Document numbers are excluded.')}</p>
 <div id="pick"></div>
 <label for="draft">${t('WhatsApp संदेश','WhatsApp message')}</label>
 <textarea id="draft" rows="6" readonly></textarea>
