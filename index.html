@@ -3,6 +3,10 @@
 <style>
 *{box-sizing:border-box}body{background:#f5f5ed;color:#153d38;margin:0;font:17px/1.55 system-ui,sans-serif}header,main,footer{max-width:640px;margin:auto;padding:18px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}svg{width:40px}main{padding-top:8px}section{background:white;border:1px solid #dee4d9;border-radius:24px;padding:clamp(18px,5vw,36px);box-shadow:0 10px 26px #153d3808}h1{font-size:clamp(24px,5vw,31px);line-height:1.35;margin:12px 0 20px}small,footer,p{color:#48625b;font-size:15px}em{font:bold 14px system-ui;color:#825306;background:#fff1cf;padding:6px 12px;border-radius:12px;display:inline-block}input,select,button{border:1px solid #aec0b8;border-radius:13px;padding:12px 14px;font:inherit;background:white;color:inherit;min-height:48px;max-width:100%}label{display:block;font-weight:600;margin:18px 0}input,select{display:block;width:100%;margin-top:6px;font-weight:400}input:focus,select:focus,button:focus-visible{outline:3px solid #f8bf56}button{cursor:pointer;font-weight:600}button:hover{background:#edf6ef}.go{background:#096957;color:white;border:0;flex:1}.go:hover{background:#085548}.wide{display:block;width:100%;margin-top:18px}a,.link{color:#086656;font-weight:600}.link{background:none;border:0;padding:6px;text-decoration:underline}footer{text-align:center;padding-top:0}progress{width:100%;height:12px;accent-color:#08745e;margin:16px 0}.note{background:#eaf5ef;border-radius:14px;padding:13px 16px;margin:16px 0;font-size:15px}details{margin:12px 0;border-bottom:1px solid #ddd;padding-bottom:12px}summary{cursor:pointer;font-weight:bold;overflow-wrap:anywhere}.answer{text-align:left;width:100%;border:none;border-radius:0;border-bottom:1px solid #eee;overflow-wrap:anywhere}.answer small{display:block;font-weight:400}.count{display:grid;grid-template-columns:54px auto 54px;gap:8px;margin:6px 0 18px}.count input{text-align:center;margin:0;appearance:textfield}.count button{font-size:23px;padding:6px;background:#eaf5ef}input[type=checkbox]{display:inline;width:21px;min-height:21px;vertical-align:middle}header button{font-size:15px}#help{display:block;margin-bottom:12px}#msg{color:#9b3114}
 @media print{header,footer,.no,progress,.link,.go{display:none}section{border:0;padding:0}body{background:white}.answer{break-inside:avoid;padding:3px}main{max-width:none}}
+textarea{width:100%;min-height:150px;font:inherit;line-height:1.55;border:1px solid #aec0b8;border-radius:12px;padding:12px;color:inherit;resize:vertical}
+#wa{display:block;text-decoration:none;text-align:center;padding:14px;border-radius:12px;background:#087354;color:white}
+#wa[hidden]{display:none}
+#panel label{font-size:16px}#panel details label{font-weight:400;overflow-wrap:anywhere}
 </style>
 <header><b><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#096957"/><path d="M9 21L22 10L35 21M13 19V33H31V19" stroke="white" stroke-width="3" stroke-linejoin="round" fill="none"/><circle cx="22" cy="24" r="4" fill="#ffce67"/></svg>Ghar</b><button id="lang"></button></header>
 <main><section id="card"></section><div id="msg" role="alert"></div></main><footer><a id="help" href="tel:+919336463647"></a><div id="notice"></div></footer>
@@ -48,7 +52,7 @@ const questions=`पूरा नाम क्या है?|What is this person
 क्या भारतीय पासपोर्ट का नंबर तैयार है?|Is their Indian passport number ready?
 क्या उनके पास ड्राइविंग लाइसेंस है?|Do they have a driving licence?`.split('\n').map(x=>x.split('|'))
 const $=s=>document.querySelector(s),card=$('#card'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let en=0,page=-1,people=[],chn='',cn='',size=1,editing=false,online=false,sent=false
+let en=0,page=-1,people=[],chn='',cn='',size=1,editing=false
 const t=(a,b)=>en?b:a,member=i=>t('सदस्य ','Member ')+(i+1),yes=['हाँ|Yes','नहीं|No','लागू नहीं|Does not apply'],choices={3:['पुरुष|Male','महिला|Female','अन्य|Other'],5:['अविवाहित|Never married','विवाहित|Married','विधवा या विधुर|Widowed','तलाकशुदा|Divorced','अलग रह रहे हैं|Separated'],18:yes,24:yes,36:yes,37:yes,38:yes,39:yes,40:yes}
 function answer(q,v){return v&&choices[q]?choices[q][v-1].split('|')[en]:v}
 function render(){
@@ -58,7 +62,7 @@ $('#help').textContent=t('मदद के लिए कॉल करें','Ca
 $('#notice').innerHTML=t('निजी अभ्यास पत्र • सरकारी जनगणना नहीं','Independent worksheet • Not a government form')+'<br><a target="_blank" rel="noopener" href="https://se.census.gov.in/">'+t('सरकारी पोर्टल खोलें','Open official portal')+' ↗</a>'
 $('#msg').textContent=''
 if(page<0){
-card.innerHTML=`<em>${t('जनगणना 2027 की तैयारी','Census 2027 preparation')}</em><h1>${t('घर की जानकारी','Your household')}</h1><p>${t('यह सरकारी फ़ॉर्म नहीं है। हर सदस्य के लिए 40 सवाल हैं। उत्तर इसी टैब में रहते हैं। टैब बंद या रिफ्रेश करने पर मिट जाएंगे।','Unofficial practice only. Each person has 40 questions. Answers stay in this tab and disappear on refresh or close.')}</p>
+card.innerHTML=`<em>${t('जनगणना 2027 की तैयारी','Census 2027 preparation')}</em><h1>${t('घर की जानकारी','Your household')}</h1><p>${t('यह सरकारी फ़ॉर्म नहीं है। हर सदस्य के लिए 40 सवाल हैं। WhatsApp पर साझा करना आपकी मर्ज़ी है। टैब बंद या रिफ्रेश करने पर मिट जाएंगे।','Unofficial practice only. Each person has 40 questions. WhatsApp sharing is optional. Refreshing or closing clears answers.')}</p>
 <form autocomplete="off"><label>${t('CHN नंबर','CHN number')}<input id="chn" maxlength="30" required pattern="[A-Za-z0-9\\/._\\-]+" placeholder="0012" value="${esc(chn)}"></label>
 <label for="size" style="margin-bottom:0">${t('घर में कितने लोग हैं?','How many people live here?')}</label><div class="count"><button type="button" id="minus" aria-label="${t('घटाएँ','Decrease')}">−</button><input id="size" type="number" min="1" max="100" required value="${size}"><button type="button" id="plus" aria-label="${t('बढ़ाएँ','Increase')}">+</button></div>
 <label>${t('घर का CN नंबर (यदि पता हो)','House CN number (optional)')}<input id="cn" maxlength="30" pattern="[A-Za-z0-9\\/._\\-]+" value="${esc(cn)}"></label>
@@ -87,20 +91,53 @@ function review(){
 card.innerHTML=`<em>${t('अंतिम चरण','Final step')}</em><h1>${t('परिवार के उत्तर जाँचें','Review your family worksheet')}</h1>CHN ${esc(chn)} · CN ${esc(cn||'—')} <button class="link" id="home">${t('बदलें','Edit')}</button>
 <p class="no">${t('सदस्य का नाम खोलें। उत्तर सुधारने के लिए उस पर टैप करें।','Expand a member and tap an answer to change it.')}</p>
 ${people.map((a,i)=>'<details><summary>'+member(i)+' · '+esc(a[0])+' ('+a.filter(Boolean).length+'/40)</summary>'+a.map((v,j)=>'<button class="answer" data-id="'+(40*i+j)+'"><small>'+(j+1)+'. '+questions[j][en]+'</small>'+esc(answer(j+1,v)||'—')+'</button>').join('')+'</details>').join('')}
-<button class="go wide" id="print">${t('प्रिंट करें या PDF रखें','Print or save PDF')}</button>
-<div class="note">${t('सरकारी जनगणना में कुछ भी नहीं भेजा गया है।','Nothing has been submitted to the government.')}</div>
-${online?(sent?t('घर का रिकॉर्ड भेज दिया गया।','Household record sent.'):`<form class="no"><label><input type="checkbox" required> ${t('मैं केवल CN, CHN, सदस्य संख्या और भरे गए उत्तरों की गिनती निजी सहायता के लिए विश्वास दीक्षित को भेजने के लिए सहमत हूँ। उत्तर नहीं भेजे जाएंगे। रिकॉर्ड 30 दिन तक रखा जाएगा।','I agree to send only CN, CHN, household size and answered count to Vishwas Dixit for private assistance for up to 30 days. Answers stay private.')}</label><button class="wide">${t('घर का रिकॉर्ड भेजें (वैकल्पिक)','Share household record (optional)')}</button></form>`):''}
+<button class="go wide" id="share">${t('WhatsApp पर साझा करें','Share on WhatsApp')}</button>
+<div id="panel" hidden>
+<h2>${t('संदेश जाँचें','Review message')}</h2>
+<p class="note">${t('प्राप्तकर्ता • विश्वास दीक्षित, 9336463647। यह निजी सहायता है। यह सरकारी जनगणना में जमा नहीं होगा।','Recipient • Vishwas Dixit, 9336463647. This is private assistance. It does not submit an official census response.')}</p>
+<p>${t('शुरुआत में केवल घर का सारांश है। किसी का उत्तर जोड़ने से पहले उनकी अनुमति लें। पहचान पत्र या बैंक नंबर न भेजें।','Only the household summary is included initially. Get permission before adding anyone’s answers. Keep ID and bank numbers private.')}</p>
+<div id="pick"></div>
+<label for="draft">${t('WhatsApp संदेश','WhatsApp message')}</label>
+<textarea id="draft" rows="6" readonly></textarea>
+<p id="hint" role="status"></p>
+<button class="wide" hidden id="copy">${t('संदेश कॉपी करें','Copy message')}</button>
+<a class="wide" hidden id="wa" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"></a>
+<button class="link wide" id="cancel">${t('वापस जाएँ','Cancel')}</button></div>
 <button class="link wide" id="clear">${t('सभी उत्तर मिटाएँ','Clear worksheet')}</button>`
 document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{page=Number(b.dataset.id);editing=true;render()})
 $('#home').onclick=()=>{page=-1;render()}
-$('#print').onclick=()=>{document.querySelectorAll('details').forEach(d=>d.open=true);window.print()}
-$('#clear').onclick=()=>{if(confirm(t('सभी स्थानीय उत्तर मिटाएँ?','Erase local answers?')))location.reload()}
-if($('form'))$('form').onsubmit=async e=>{
-e.preventDefault();const b=e.submitter;b.disabled=true
-try{const res=await fetch('/record',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chn,cn,size:people.length,count:people.flat().filter(Boolean).length,consent:true})})
-if(res.status!==201)throw Error()
-sent=true;render()}catch{$('#msg').textContent=t('नहीं भेजा गया। फिर कोशिश करें।','Could not send. Please retry.');b.disabled=false}}
+$('#share').onclick=()=>{
+const panel=$('#panel'),pick=$('#pick'),draft=$('#draft'),wa=$('#wa'),copy=$('#copy'),hint=$('#hint')
+panel.hidden=false;$('#share').hidden=true
+pick.innerHTML=people.map((a,i)=>{
+const items=a.map((v,j)=>v?'<label><input type="checkbox" value="'+(40*i+j)+'"> '+(j+1)+'. '+esc(questions[j][en])+' — '+esc(answer(j+1,v))+'</label>':'').join('')
+return items?'<details><summary>'+member(i)+' · '+t('उत्तर चुनें (वैकल्पिक)','Choose answers (optional)')+'</summary>'+items+'</details>':''
+}).join('')
+function update(){
+const lines=[t('जनगणना की तैयारी • निजी सहायता','Census preparation • Private assistance'),'CHN '+chn,...(cn?['CN '+cn]:[]),t('सदस्य ','Members ')+people.length,t('भरे गए उत्तर ','Answered ')+people.flat().filter(Boolean).length+'/'+(40*people.length)]
+let prev=-1
+for(const box of pick.querySelectorAll(':checked')){
+ const k=Number(box.value),i=Math.floor(k/40),j=k%40
+ if(i!==prev){lines.push('',member(i));prev=i}
+ lines.push((j+1)+'. '+questions[j][en]+' — '+answer(j+1,people[i][j]))
 }
+draft.value=lines.join('\n')
+const base='https://wa.me/919336463647',summary=prev===-1
+wa.href=summary?base+'?text='+encodeURIComponent(draft.value):base
+wa.textContent=t('WhatsApp खोलें','Open WhatsApp')+' · 9336463647 ↗'
+wa.hidden=!summary;copy.hidden=summary
+hint.textContent=summary?t('WhatsApp खुलने पर संदेश देखकर भेजें।','Review the draft in WhatsApp and tap Send.'):t('निजी उत्तर लिंक में नहीं जोड़े जाते। संदेश कॉपी करें और WhatsApp में पेस्ट करके भेजें।','To keep personal answers out of the link, copy the message and paste it in WhatsApp before sending.')
+}
+copy.onclick=async()=>{
+try{await navigator.clipboard.writeText(draft.value);hint.textContent=t('कॉपी हो गया। अब WhatsApp में पेस्ट करें और भेजें।','Copied. Paste into WhatsApp and tap Send.')}
+catch{draft.focus();draft.select();hint.textContent=t('चुने गए संदेश को कॉपी करें, फिर WhatsApp में पेस्ट करें।','Copy the selected text manually, then paste it in WhatsApp.')}
+wa.hidden=false
+}
+pick.onchange=update;update()
+$('#cancel').onclick=()=>{panel.hidden=true;$('#share').hidden=false;pick.replaceChildren();draft.value='';wa.removeAttribute('href');$('#share').focus()}
+panel.scrollIntoView({block:'start'})
+}
+$('#clear').onclick=()=>{if(confirm(t('सभी स्थानीय उत्तर मिटाएँ?','Erase local answers?')))location.reload()}
+ }
 render()
-if(location.protocol!=='file:')fetch('./status').then(r=>r.json()).then(r=>{online=r.ghar===true;if(page===people.length*40)render()}).catch(()=>{})
 </script></html>
