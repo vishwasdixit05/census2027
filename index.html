@@ -6,7 +6,7 @@
 textarea{width:100%;min-height:150px;font:inherit;line-height:1.55;border:1px solid #aec0b8;border-radius:12px;padding:12px;color:inherit;resize:vertical}
 #wa{display:block;text-decoration:none;text-align:center;padding:14px;border-radius:12px;background:#087354;color:white}
 #wa[hidden]{display:none}
-#panel label{font-size:16px}#panel details label{font-weight:400;overflow-wrap:anywhere}
+
 [hidden]{display:none!important}</style>
 <header><b><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#096957"/><path d="M9 21L22 10L35 21M13 19V33H31V19" stroke="white" stroke-width="3" stroke-linejoin="round" fill="none"/><circle cx="22" cy="24" r="4" fill="#ffce67"/></svg>Ghar</b><button id="lang"></button></header>
 <main><section id="card"></section><div id="msg" role="alert"></div></main><footer><a id="help" href="tel:+919336463647"></a><div id="notice"></div></footer>
@@ -79,7 +79,7 @@ card.innerHTML=`<div class="row"><em>${member(i)} / ${people.length}</em><small>
 ${q===36?'<p class="note">'+t('अगर आपके पास संपर्क नंबर है तो यहाँ लिख सकते हैं। नहीं है तो कोई बात नहीं, आगे बढ़ें।','If you have a contact number, you can enter it here. It’s fine to skip this step.')+'</p>':''}
 ${doc?`<label><input type="checkbox" id="value"> ${t('हाँ, यह दस्तावेज़ है','Yes, they have this document')}</label>
 <div id="extra" hidden><label>${t('दस्तावेज़ नंबर (वैकल्पिक)','Document number (optional)')}<input id="docnum" autocomplete="off" spellcheck="false" maxlength="24" inputmode="${q===37?'numeric':'text'}"></label>
-<p class="note">${t('चाहें तो नंबर लिखें या खाली छोड़ दें। नंबर केवल इसी टैब में रहेगा। WhatsApp पर सिर्फ़ दस्तावेज़ होने की जानकारी चुन सकते हैं।','You can enter the number or leave it blank. It stays in this tab. Only document availability can be selected for WhatsApp.')}</p></div>`:q===36?`<input id="value" type="tel" autocomplete="off" maxlength="20" placeholder="+91 …">`:
+<p class="note">${t('चाहें तो नंबर लिखें या खाली छोड़ दें। नंबर केवल इसी टैब में रहेगा। PDF में केवल दस्तावेज़ की उपलब्धता दिखेगी।','You can enter the number or leave it blank. It stays in this tab. The PDF shows only document availability.')}</p></div>`:q===36?`<input id="value" type="tel" autocomplete="off" maxlength="20" placeholder="+91 …">`:
 opts?'<select id="value"><option value="">'+t('चुनें','Select')+'</option>'+opts.map((o,j)=>'<option value="'+(j+1)+'">'+o.split('|')[en]+'</option>').join('')+'</select>':'<input id="value" maxlength="300" '+([6,31,32,33,35].includes(q)?'type="number" min="0" max="150"':'')+' placeholder="'+(q===4?t('05/03/1998, 28 वर्ष','05/03/1998, 28 years'):t('यहाँ लिखें','Type here'))+'">'}
 <p>${t('लागू नहीं है या बताना नहीं चाहते? खाली छोड़कर आगे बढ़ें।','Skip any question by leaving it blank.')}</p><div class="row"><button type="button" id="back">← ${t('पीछे','Back')}</button><button class="go">${editing||page===people.length*40-1?t('उत्तर जाँचें','Review'):q===40?t('अगला सदस्य','Next person'):t('आगे','Next')} →</button></div></form>`
 if(doc){
@@ -198,55 +198,37 @@ function review(){
 card.innerHTML=`<em>${t('अंतिम चरण','Final step')}</em><h1>${t('परिवार के उत्तर जाँचें','Review your family worksheet')}</h1>CHN ${esc(chn)} · CN ${esc(cn||'—')} <button class="link" id="home">${t('बदलें','Edit')}</button>
 <p class="no">${t('सदस्य का नाम खोलें। उत्तर सुधारने के लिए उस पर टैप करें।','Expand a member and tap an answer to change it.')}</p>
 ${people.map((a,i)=>'<details><summary>'+member(i)+' · '+esc(a[0])+' ('+a.filter(Boolean).length+'/40)</summary>'+a.map((v,j)=>'<button class="answer" data-id="'+(40*i+j)+'"><small>'+(j+1)+'. '+questions[j][en]+'</small>'+esc(answer(j+1,v)||'—')+'</button>').join('')+'</details>').join('')}
-<button class="go wide" id="share">${t('WhatsApp पर PDF साझा करें','Share PDF on WhatsApp')}</button>
-<div id="panel" hidden>
-<h2>${t('PDF में क्या शामिल करें?','Choose what goes in the PDF')}</h2>
-<p class="note">${t('प्राप्तकर्ता • विश्वास दीक्षित, 9336463647। यह निजी सहायता है। यह सरकारी जनगणना में जमा नहीं होगा।','Recipient • Vishwas Dixit, 9336463647. This is private assistance. It does not submit an official census response.')}</p>
-<p>${t('PDF में हर सदस्य के सभी 40 सवाल होंगे। अनुमति लेकर नीचे चुनें कि कौन से उत्तर साझा करने हैं। दस्तावेज़ के नंबर PDF में शामिल नहीं होते।','Each member’s PDF section lists all 40 questions. Choose which answers to share below with their permission. Document numbers are excluded.')}</p>
-<div id="pick"></div>
-<div class="note" id="draft" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto"></div>
-<button class="go wide" id="make">${t('PDF बनाएँ','Create PDF')}</button>
+<p class="note">${t('एक PDF में घर के सभी सदस्यों के 40 सवाल और भरे हुए उत्तर होंगे। आधार, वोटर आईडी और पासपोर्ट के नंबर शामिल नहीं होंगे। साझा करने से पहले सभी की अनुमति लें।','One PDF includes all 40 questions and completed answers for every member. Aadhaar, voter ID and passport numbers are excluded. Get everyone’s permission before sharing.')}</p>
+<button class="go wide" id="make">${t('परिवार की PDF बनाएँ','Create family PDF')}</button>
 <p id="hint" role="status"></p>
-<div id="ready" hidden>
+<div id="ready" hidden><p>${t('निजी सहायता • विश्वास दीक्षित, 9336463647। साझा करने से पहले प्राप्तकर्ता जाँचें।','Private assistance • Vishwas Dixit, 9336463647. Check the recipient before sharing.')}</p>
 <button class="go wide" id="native" hidden>${t('PDF साझा करें','Share PDF')}</button>
 <button class="wide" id="save">${t('PDF डाउनलोड करें','Download PDF')}</button>
 <a class="wide" id="wa" href="https://wa.me/919336463647" target="_blank" rel="noopener noreferrer">${t('WhatsApp खोलें','Open WhatsApp')} · 9336463647 ↗</a>
 <small>${t('चैट लिंक से PDF अपने आप नहीं जुड़ती।','The chat link opens WhatsApp without attaching the file.')}</small>
 </div>
-<button class="link wide" id="cancel">${t('वापस जाएँ','Cancel')}</button></div>
+
 <button class="link wide" id="clear">${t('सभी उत्तर मिटाएँ','Clear worksheet')}</button>`
 document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{page=Number(b.dataset.id);editing=true;render()})
 $('#home').onclick=()=>{page=-1;render()}
-$('#share').onclick=()=>{
-const panel=$('#panel'),pick=$('#pick'),draft=$('#draft'),hint=$('#hint')
-panel.hidden=false;$('#share').hidden=true
-pick.innerHTML=people.map((a,i)=>{
-const items=a.map((v,j)=>v?'<label><input type="checkbox" value="'+(40*i+j)+'"> '+(j+1)+'. '+esc(questions[j][en])+' — '+esc(answer(j+1,v))+'</label>':'').join('')
-return items?'<details><summary>'+member(i)+' · '+t('उत्तर चुनें (वैकल्पिक)','Choose answers (optional)')+ '</summary><label><input type="checkbox" class="all"> '+t('इस सदस्य के सभी भरे हुए उत्तर शामिल करें','Include all answered questions for this member')+'</label>'+items+'</details>':''
-}).join('')
-function selected(){
- const included=new Set(Array.from(pick.querySelectorAll('input[value]:checked'),box=>Number(box.value)))
- return people.flatMap((a,i)=>questions.map((q,j)=>{
-  const v=a[j],show=v&&included.has(i*40+j)
-  const value=!v?t('उत्तर नहीं दिया','Not answered'):show?answer(j+1,v):t('साझा नहीं किया','Not shared')
-  return [member(i),t('प्रश्न ','Question ')+(j+1)+'. '+q[en],t('उत्तर — ','Answer — ')+value]
- }))
+const hint=$('#hint')
+
+function householdRows(){
+ return people.flatMap((a,i)=>questions.map((q,j)=>[
+  member(i),t('प्रश्न ','Question ')+(j+1)+'. '+q[en],
+  t('उत्तर — ','Answer — ')+(a[j]?answer(j+1,a[j]):t('उत्तर नहीं दिया','Not answered'))
+ ]))
 }
 let file=null
 const sharePDF=$('#native'),save=$('#save'),make=$('#make'),ready=$('#ready')
-function update(){
- file=null;ready.hidden=true;make.hidden=false;hint.textContent=''
- const rows=selected()
- draft.textContent='CHN '+chn+' · CN '+(cn||'—')+'\n'+t('सदस्य ','Members ')+people.length+' · '+t('भरे गए उत्तर ','Answered ')+people.flat().filter(Boolean).length+'/'+people.length*40+'\n'+t('चुने गए उत्तर ','Selected answers ')+pick.querySelectorAll('input[value]:checked').length+rows.map(r=>'\n\n'+r.join(' · ')).join('')
-}
 make.onclick=()=>{
  try{
-  file=makePDF(selected())
+  file=makePDF(householdRows())
   const native=!!navigator.share&&!!navigator.canShare?.({files:[file]})
   sharePDF.hidden=!native;ready.hidden=false;make.hidden=true
   hint.textContent=native?t('PDF साझा करें दबाएँ। WhatsApp चुनें और 9336463647 पर भेजें।','Tap Share PDF, choose WhatsApp and select 9336463647.'):t('PDF डाउनलोड करें। WhatsApp खोलकर 📎 से Ghar-2027.pdf जोड़ें और भेजें।','Download the PDF, open WhatsApp and attach Ghar-2027.pdf as a document.')
   hint.scrollIntoView({block:'center'})
- }catch{hint.textContent=t('PDF नहीं बन सकी। कम उत्तर चुनकर फिर कोशिश करें।','Could not create the PDF. Try selecting fewer answers.')}
+ }catch{hint.textContent=t('PDF नहीं बन सकी। फिर कोशिश करें।','Could not create the PDF. Please try again.')}
 }
 sharePDF.onclick=async()=>{
  try{await navigator.share({files:[file]})}
@@ -257,18 +239,8 @@ save.onclick=()=>{
  link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove()
  setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
-pick.onchange=e=>{
- const group=e.target.closest('details'),all=group.querySelector('.all'),items=Array.from(group.querySelectorAll('input[value]'))
- if(e.target===all)items.forEach(item=>item.checked=all.checked)
- all.checked=items.every(item=>item.checked)
- all.indeterminate=!all.checked&&items.some(item=>item.checked)
- update()
-}
-update()
-$('#cancel').onclick=()=>{file=null;panel.hidden=true;$('#share').hidden=false;pick.replaceChildren();draft.textContent='';$('#share').focus()}
-panel.scrollIntoView({block:'start'})
-}
 $('#clear').onclick=()=>{if(confirm(t('सभी स्थानीय उत्तर मिटाएँ?','Erase local answers?')))location.reload()}
  }
 render()
 </script></html>
+
