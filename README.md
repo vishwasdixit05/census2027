@@ -2,9 +2,8 @@
 
 Independent Hindi and English practice worksheet. No government affiliation. The 40 topics are adapted from https://toolninja.in/tools/census-2027-questions.
 
-Open index.html directly or use the published GitHub Pages site. No installation or database is needed. Refreshing or closing the tab clears the worksheet.
+Open index.html directly or use GitHub Pages. Closing or refreshing the tab clears answers. Contact details are optional. Checking a document lets you enter a temporary number for personal reference. These document number fields are excluded from the PDF. Avoid entering sensitive numbers in other fields.
 
-- Contact details are optional. Check any available document and optionally enter its number for local reference. Unchecking clears that number.
-- The WhatsApp preview includes household codes, size and completion count. Opening the summary link passes this summary to WhatsApp. Users can instead select specific answers with permission and copy the preview into the chat. The number fields for Aadhaar, voter ID and passport are never included. Keep sensitive numbers out of other fields. Copied text may persist in clipboard history.
-- Users decide whether to send the message to Vishwas Dixit at 9336463647. No message is sent automatically. This does not file an official response.
-- The current worksheet makes no requests to the legacy admin server. GitHub Pages serves static files only. Do not enter login credentials on a static copy of admin.html.
+At review, choose Share PDF on WhatsApp. The PDF includes the household codes, member and answer counts and only the answers you choose with permission. Create PDF generates the file on the device. Supported browsers offer a file share sheet. Select WhatsApp, choose Vishwas Dixit at 9336463647 and verify the recipient before sending. Otherwise download Ghar-2027.pdf, open the chat and attach the file manually. Protect any downloaded copies.
+
+The worksheet does not submit responses to a server. The legacy admin server is separate and unused by this form.
