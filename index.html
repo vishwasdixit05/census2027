@@ -60,7 +60,7 @@ function render(){
 document.documentElement.lang=en?'en':'hi'
 $('#lang').textContent=t('English','हिन्दी')
 $('#help').textContent=t('मदद के लिए कॉल करें','Call for help')+' · 9336463647'
-$('#notice').innerHTML=t('निजी अभ्यास पत्र • सरकारी जनगणना नहीं','Independent worksheet • Not a government form')
+$('#notice').innerHTML=t('निश्चिंत रहें। आप इस जानकारी का उपयोग जनगणना फ़ॉर्म भरने में कर सकते हैं। यह निजी सहायता फ़ॉर्म है।','You can use these details when filling out the Census form. This is a private preparation tool.')
 $('#msg').textContent=''
 if(page<0){
 card.innerHTML=`<em>${t('जनगणना 2027 की तैयारी','Census 2027 preparation')}</em><h1>${t('घर की जानकारी','Your household')}</h1><p>${t('यह सरकारी फ़ॉर्म नहीं है। हर सदस्य के लिए 40 सवाल हैं। WhatsApp पर साझा करना आपकी मर्ज़ी है। टैब बंद या रिफ्रेश करने पर उत्तर मिट जाएंगे।','Unofficial practice only. Each person has 40 questions. WhatsApp sharing is optional. Refreshing or closing clears answers.')}</p>
