@@ -1,0 +1,303 @@
+<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Ghar • Census 2027 preparation</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ed;color:#153d38;margin:0;font:17px/1.55 system-ui,sans-serif}header,main,footer{max-width:640px;margin:auto;padding:18px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}svg{width:40px}main{padding-top:8px}section{background:white;border:1px solid #dee4d9;border-radius:24px;padding:clamp(18px,5vw,36px);box-shadow:0 10px 26px #153d3808}h1{font-size:clamp(24px,5vw,31px);line-height:1.35;margin:12px 0 20px}small,footer,p{color:#48625b;font-size:15px}em{font:bold 14px system-ui;color:#825306;background:#fff1cf;padding:6px 12px;border-radius:12px;display:inline-block}input,select,button{border:1px solid #aec0b8;border-radius:13px;padding:12px 14px;font:inherit;background:white;color:inherit;min-height:48px;max-width:100%}label{display:block;font-weight:600;margin:18px 0}input,select{display:block;width:100%;margin-top:6px;font-weight:400}input:focus,select:focus,button:focus-visible{outline:3px solid #f8bf56}button{cursor:pointer;font-weight:600}button:hover{background:#edf6ef}.go{background:#096957;color:white;border:0;flex:1}.go:hover{background:#085548}.wide{display:block;width:100%;margin-top:18px}a,.link{color:#086656;font-weight:600}.link{background:none;border:0;padding:6px;text-decoration:underline}footer{text-align:center;padding-top:0}progress{width:100%;height:12px;accent-color:#08745e;margin:16px 0}.note{background:#eaf5ef;border-radius:14px;padding:13px 16px;margin:16px 0;font-size:15px}details{margin:12px 0;border-bottom:1px solid #ddd;padding-bottom:12px}summary{cursor:pointer;font-weight:bold;overflow-wrap:anywhere}.answer{text-align:left;width:100%;border:none;border-radius:0;border-bottom:1px solid #eee;overflow-wrap:anywhere}.answer small{display:block;font-weight:400}.count{display:grid;grid-template-columns:54px auto 54px;gap:8px;margin:6px 0 18px}.count input{text-align:center;margin:0;appearance:textfield}.count button{font-size:23px;padding:6px;background:#eaf5ef}input[type=checkbox]{display:inline;width:21px;min-height:21px;vertical-align:middle}header button{font-size:15px}#help{display:block;margin-bottom:12px}#msg{color:#9b3114}
+@media print{header,footer,.no,progress,.link,.go{display:none}section{border:0;padding:0}body{background:white}.answer{break-inside:avoid;padding:3px}main{max-width:none}}
+textarea{width:100%;min-height:150px;font:inherit;line-height:1.55;border:1px solid #aec0b8;border-radius:12px;padding:12px;color:inherit;resize:vertical}
+#wa{display:block;text-decoration:none;text-align:center;padding:14px;border-radius:12px;background:#087354;color:white}
+#wa[hidden]{display:none}
+
+[hidden]{display:none!important}</style>
+<header><b><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#096957"/><path d="M9 21L22 10L35 21M13 19V33H31V19" stroke="white" stroke-width="3" stroke-linejoin="round" fill="none"/><circle cx="22" cy="24" r="4" fill="#ffce67"/></svg>Ghar</b><button id="lang"></button></header>
+<main><section id="card"></section><div id="msg" role="alert"></div></main><footer><a id="help" href="tel:+919336463647"></a><div id="notice"></div><div><a href="/admin" target="_blank" rel="noopener">Admin login</a></div></footer>
+<script>
+const questions=`पूरा नाम क्या है?|What is this person’s full name?
+घर के मुखिया से क्या रिश्ता है?|How are they related to the household head?
+लिंग क्या है?|What is their sex?
+जन्म की तारीख और पूरे हुए साल लिखें|Enter their birth date and age in full years
+वैवाहिक स्थिति क्या है?|What is their marital status now?
+शादी के समय उम्र कितनी थी?|How old were they when they married?
+जीवनसाथी का नाम क्या है?|What is their spouse’s name?
+वे अपनी नागरिकता क्या बताते हैं?|What nationality do they declare?
+वे किस धर्म को मानते हैं?|What religion do they follow?
+जाति और लागू होने पर SC या ST बताएं|What is their caste and, if applicable, SC or ST status?
+पिता का नाम और जानकारी लिखें|Enter their father’s name and details
+माता का नाम और जानकारी लिखें|Enter their mother’s name and details
+क्या कोई दिव्यांगता है? यदि हाँ, तो कौन सी?|Do they have a disability? If so, which one?
+मातृभाषा और दूसरी भाषाएँ कौन सी हैं?|Which language did they grow up speaking and what others do they know?
+क्या वे पढ़ लिख सकते हैं और डिजिटल उपकरण चला सकते हैं?|Can they read and write? Can they use digital devices?
+क्या वे अभी स्कूल, कॉलेज या किसी संस्थान में पढ़ते हैं?|Are they attending school, college or another institution?
+सबसे ऊँची पूरी की गई पढ़ाई और विषय क्या है?|What qualification have they completed and in which subject?
+क्या पिछले साल किसी समय काम किया था?|Did they do any work over the past year?
+काम किस श्रेणी में था, जैसे खेती या मज़दूरी?|What kind of economic activity was it, such as farming or labour?
+उनका काम या पद क्या था?|What job did they do?
+किस उद्योग, कारोबार या सेवा में काम किया?|Which business or service did they work in?
+वे मालिक, कर्मचारी, स्वरोज़गार या पारिवारिक सहायक थे?|Were they an employer, employee, self-employed or helping family?
+कम या कोई काम नहीं था तो बाकी समय क्या करते थे?|If work was limited or absent, how did they spend that time?
+कम या कोई काम नहीं था तो क्या वे काम ढूँढ रहे थे या उपलब्ध थे?|If work was limited or absent, were they looking for or available for a job?
+काम पर कैसे और कितनी दूर जाते थे?|How did they commute and how far?
+जन्म कहाँ हुआ था?|Where were they born?
+यहाँ आने से पहले कहाँ रहते थे?|Where did they live before moving here?
+यहाँ क्यों आए?|Why did they move here?
+पिछली बार आने के बाद से यहाँ कितने समय से हैं?|How long have they lived here since their last move?
+स्थायी पता क्या है?|Where is their permanent home?
+कभी विवाहित महिला के अभी कितने बच्चे जीवित हैं?|For ever-married women, how many children are living today?
+कभी विवाहित महिला ने कुल कितने जीवित बच्चों को जन्म दिया है?|For ever-married women, how many babies were born alive in total?
+वर्तमान में विवाहित महिला ने पिछले साल कितने जीवित बच्चों को जन्म दिया?|For currently married women, how many babies were born alive over the past year?
+कोविड का टीका कहाँ लगा था?|Where did they receive a COVID vaccine?
+कितने बैंक खाते हैं? केवल गिनती लिखें|How many bank accounts do they have? Count only
+संपर्क नंबर (वैकल्पिक)|Contact number (optional)
+क्या आधार कार्ड है?|Do they have an Aadhaar card?
+क्या मतदाता पहचान पत्र है?|Do they have a voter ID card?
+क्या भारतीय पासपोर्ट है?|Do they have an Indian passport?
+क्या उनके पास ड्राइविंग लाइसेंस है?|Do they have a driving licence?`.split('\n').map(x=>x.split('|'))
+const $=s=>document.querySelector(s),card=$('#card'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let en=0,page=-1,people=[],chn='',cn='',size=1,editing=false
+const t=(a,b)=>en?b:a,member=i=>t('सदस्य ','Member ')+(i+1),yes=['हाँ|Yes','नहीं|No','लागू नहीं|Does not apply'],choices={3:['पुरुष|Male','महिला|Female','अन्य|Other'],5:['अविवाहित|Never married','विवाहित|Married','विधवा या विधुर|Widowed','तलाकशुदा|Divorced','अलग रह रहे हैं|Separated'],18:yes,24:yes,37:yes,38:yes,39:yes,40:yes}
+const localNumbers=new WeakMap()
+function answer(q,v){return v&&choices[q]?choices[q][v-1].split('|')[en]:v}
+const draftKey='ghar-v3'
+let receipt='',requestId=crypto.randomUUID(),busy=false
+function remember(){
+ try{sessionStorage.setItem(draftKey,JSON.stringify({en,page,people,chn,cn,size,editing,receipt,requestId}))}
+ catch{$('#msg').textContent=t('ड्राफ़्ट नहीं सहेजा जा सका। रिफ्रेश न करें।','Unable to save this draft. Avoid refreshing.')}
+}
+function discard(){
+ try{sessionStorage.removeItem(draftKey)}catch{}
+ location.reload()
+}
+function render(){
+document.documentElement.lang=en?'en':'hi'
+$('#lang').textContent=t('English','हिन्दी')
+$('#help').textContent=t('मदद के लिए कॉल करें','Call for help')+' · 9336463647'
+$('#notice').innerHTML=t('निश्चिंत रहें। आप इस जानकारी का उपयोग जनगणना फ़ॉर्म भरने में कर सकते हैं। यह निजी सहायता फ़ॉर्म है।','You can use these details when filling out the Census form. This is a private preparation tool.')
+$('#msg').textContent=''
+if(page<0){
+card.innerHTML=`<em>${t('जनगणना 2027 की तैयारी','Census 2027 preparation')}</em><h1>${t('घर की जानकारी','Your household')}</h1><p>${t('यह सरकारी फ़ॉर्म नहीं है। हर सदस्य के लिए 40 सवाल हैं। रिफ्रेश करने पर इसी टैब में जवाब वापस मिलेंगे। दस्तावेज़ नंबर सहेजे नहीं जाते। साझा डिवाइस पर काम के बाद उत्तर मिटाएँ।','Unofficial practice only. Each person has 40 questions. Answers survive refresh in this tab, except document numbers. Clear your answers after using a shared device.')}</p>
+<form autocomplete="off"><label>${t('CHN नंबर','CHN number')}<input id="chn" maxlength="30" required pattern="[A-Za-z0-9\\/._\\-]+" placeholder="0012" value="${esc(chn)}"></label>
+<label for="size" style="margin-bottom:0">${t('घर में कितने लोग हैं?','How many people live here?')}</label><div class="count"><button type="button" id="minus" aria-label="${t('घटाएँ','Decrease')}">−</button><input id="size" type="number" min="1" max="100" required value="${size}"><button type="button" id="plus" aria-label="${t('बढ़ाएँ','Increase')}">+</button></div>
+<label>${t('घर का CN नंबर (यदि पता हो)','House CN number (optional)')}<input id="cn" maxlength="30" pattern="[A-Za-z0-9\\/._\\-]+" value="${esc(cn)}"></label>
+<button class="go wide">${t('शुरू करें','Start')} →</button></form>`
+$('#plus').onclick=()=>{$('#size').stepUp();changed({target:$('#size')})}
+$('#minus').onclick=()=>{$('#size').stepDown();changed({target:$('#size')})}
+$('form').onsubmit=e=>{e.preventDefault();readHome();if(size<people.length&&!confirm(t('हटाए गए सदस्यों के उत्तर मिट जाएंगे। आगे बढ़ें?','Remove the extra members and their answers?')))return
+people=Array.from({length:size},(_,i)=>people[i]||Array(40).fill(''));page=0;editing=false;render()}
+}else if(page<people.length*40){
+let i=Math.floor(page/40),q=page%40+1,v=people[i][q-1],opts=choices[q],doc=q>=37&&q<=39
+card.innerHTML=`<div class="row"><em>${member(i)} / ${people.length}</em><small>${t('सवाल','Question')} ${q} / 40</small></div><progress max="40" value="${q}"></progress><small style="overflow-wrap:anywhere">${esc(people[i][0])}</small>
+<form autocomplete="off"><h1><label for="value">${questions[q-1][en]}</label></h1>
+${q===36?'<p class="note">'+t('अगर आपके पास संपर्क नंबर है तो यहाँ लिख सकते हैं। नहीं है तो कोई बात नहीं, आगे बढ़ें।','If you have a contact number, you can enter it here. It’s fine to skip this step.')+'</p>':''}
+${doc?`<label><input type="checkbox" id="value"> ${t('हाँ, यह दस्तावेज़ है','Yes, they have this document')}</label>
+<div id="extra" hidden><label>${t('दस्तावेज़ नंबर (वैकल्पिक)','Document number (optional)')}<input id="docnum" autocomplete="off" spellcheck="false" maxlength="24" inputmode="${q===37?'numeric':'text'}"></label>
+<p class="note">${t('चाहें तो नंबर लिखें या खाली छोड़ दें। नंबर केवल इसी टैब में रहेगा। PDF में केवल दस्तावेज़ की उपलब्धता दिखेगी।','You can enter the number or leave it blank. It stays in this tab. The PDF shows only document availability.')}</p></div>`:q===36?`<input id="value" type="tel" autocomplete="off" maxlength="20" placeholder="+91 …">`:
+opts?'<select id="value"><option value="">'+t('चुनें','Select')+'</option>'+opts.map((o,j)=>'<option value="'+(j+1)+'">'+o.split('|')[en]+'</option>').join('')+'</select>':'<input id="value" maxlength="300" '+([6,31,32,33,35].includes(q)?'type="number" min="0" max="150"':'')+' placeholder="'+(q===4?t('05/03/1998, 28 वर्ष','05/03/1998, 28 years'):t('यहाँ लिखें','Type here'))+'">'}
+<p>${t('लागू नहीं है या बताना नहीं चाहते? खाली छोड़कर आगे बढ़ें।','Skip any question by leaving it blank.')}</p><div class="row"><button type="button" id="back">← ${t('पीछे','Back')}</button><button class="go">${editing||page===people.length*40-1?t('उत्तर जाँचें','Review'):q===40?t('अगला सदस्य','Next person'):t('आगे','Next')} →</button></div></form>`
+if(doc){
+const row=people[i],numbers=localNumbers.get(row)||{}
+localNumbers.set(row,numbers)
+const toggle=$('#value'),field=$('#docnum')
+toggle.checked=v==='1'
+$('#extra').hidden=!toggle.checked
+field.value=numbers[q]||''
+field.oninput=()=>{numbers[q]=field.value}
+toggle.onchange=()=>{
+ row[q-1]=toggle.checked?'1':''
+ $('#extra').hidden=!toggle.checked
+ if(!toggle.checked){delete numbers[q];field.value=''}
+}
+}else{
+$('#value').value=v
+$('#value').oninput=e=>people[i][q-1]=e.target.value
+}
+$('#back').onclick=()=>{page=editing?people.length*40:page-1;editing=false;render()}
+$('form').onsubmit=e=>{e.preventDefault();page=editing?people.length*40:page+1;editing=false;render()}
+}else review()
+remember()
+if(page>=0&&page<people.length*40){
+ const reset=document.createElement('button');reset.className='link wide'
+ reset.textContent=t('ड्राफ़्ट मिटाएँ','Clear draft')
+ reset.onclick=()=>{if(confirm(t('सभी उत्तर मिटाएँ?','Erase this draft?')))discard()}
+ card.append(reset)
+}
+scrollTo(0,0)
+}
+function readHome(){chn=$('#chn').value;cn=$('#cn').value;size=Number($('#size').value)}
+$('#lang').onclick=()=>{if(page<0)readHome();en=1-en;render()}
+// Render text through the browser so Devanagari shaping matches the worksheet.
+function makePDF(rows){
+ const canvas=document.createElement('canvas')
+ canvas.width=1240;canvas.height=1754
+ const g=canvas.getContext('2d'),pages=[]
+ let y,who=''
+ const font=(size,bold=false)=>{g.font=(bold?'bold ':'')+size+'px system-ui, sans-serif'}
+ function draw(text,x,top,size,color,bold=false){
+  font(size,bold);g.fillStyle=color;g.fillText(text,x,top)
+ }
+ function start(){
+  g.fillStyle='white';g.fillRect(0,0,1240,1754)
+  g.fillStyle='#095c50';g.fillRect(0,0,1240,160)
+  draw('Ghar   /   2027',72,66,38,'white',true)
+  draw(t('परिवार का निजी सारांश • सरकारी फ़ॉर्म नहीं','Private household summary • Unofficial worksheet'),72,122,29,'#d4f6e9')
+  draw('CHN  '+chn,72,220,27,'#163b36',true)
+  draw('CN  '+(cn||'—'),72,263,27,'#163b36',true)
+  draw(t('सदस्य  ','Members  ')+people.length,815,220,26,'#163b36')
+  draw(t('भरे गए उत्तर  ','Answered  ')+people.flat().filter(Boolean).length+' / '+people.length*40,815,263,26,'#163b36')
+  y=304
+ }
+ function end(){
+  g.fillStyle='#d7e7de';g.fillRect(72,1640,1096,2)
+  draw(t('निजी जानकारी • अनुमति से साझा करें','Private information • Share with permission'),72,1697,23,'#49665f')
+  draw(t('पृष्ठ  ','Page  ')+(pages.length+1),1010,1697,23,'#49665f')
+  const data=atob(canvas.toDataURL('image/jpeg',.9).split(',')[1])
+  pages.push(Uint8Array.from(data,c=>c.charCodeAt(0)))
+ }
+ function wrap(text,size,bold){
+  font(size,bold)
+  const out=[];let line=''
+  for(const word of text.trim().split(/\s+/)){
+   const next=line?line+' '+word:word
+   if(g.measureText(next).width<=1050){line=next;continue}
+   if(line)out.push(line)
+   line=''
+   const chars=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter().segment(word),v=>v.segment):Array.from(word)
+   for(const c of chars){
+    if(line&&g.measureText(line+c).width>1050){out.push(line);line=''}
+    line+=c
+   }
+  }
+  return [...out,line]
+ }
+ function band(){
+  g.fillStyle='#e6f3ee';g.fillRect(72,y,1096,68)
+  draw(who,91,y+46,31,'#095c50',true);y+=80
+ }
+ start()
+ 
+ for(const [id,question,value] of rows){
+  const q=wrap(question,26,false),a=wrap(value,30,true)
+  const need=q.length*39+a.length*45+37
+  const changed=who!==id;who=id
+  if((changed&&y>304)||y+need+(changed?80:0)>1615){end();start();band()}
+  else if(changed)band()
+  for(const line of q){y+=39;draw(line,88,y,26,'#46645b')}
+  for(const line of a){if(y+45>1615){end();start();band()}y+=45;draw(line,88,y,30,'#153d38',true)}
+  y+=24;g.fillStyle='#dde9e4';g.fillRect(88,y,1064,2);y+=13
+ }
+ end();canvas.width=0
+ return packPDF(pages)
+}
+function packPDF(pages){
+ const chunks=[],offsets=[0],encoder=new TextEncoder()
+ let pos=0
+ function put(v){const b=typeof v==='string'?encoder.encode(v):v;chunks.push(b);pos+=b.length}
+ function obj(id,body,bytes){
+  offsets[id]=pos;put(id+' 0 obj\n'+body+'\n')
+  if(bytes){put('stream\n');put(bytes);put('\nendstream\n')}
+  put('endobj\n')
+ }
+ put('%PDF-1.4\n%âãÏÓ\n')
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>')
+ obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>')
+ pages.forEach((data,i)=>{
+  const n=3+i*3,cmd='q 595 0 0 842 0 0 cm /Im Do Q'
+  obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>')
+  obj(n+1,'<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>',data)
+  obj(n+2,'<< /Length '+cmd.length+' >>',cmd)
+ })
+ const x=pos
+ put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n')
+ for(const off of offsets.slice(1))put(String(off).padStart(10,'0')+' 00000 n \n')
+ put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF\n')
+ return new File(chunks,'Ghar-2027.pdf',{type:'application/pdf'})
+}
+
+function review(){
+card.innerHTML=`<em>${t('अंतिम चरण','Final step')}</em><h1>${t('परिवार के उत्तर जाँचें','Review your family worksheet')}</h1>CHN ${esc(chn)} · CN ${esc(cn||'—')} <button class="link" id="home">${t('बदलें','Edit')}</button>
+<p class="no">${t('सदस्य का नाम खोलें। उत्तर सुधारने के लिए उस पर टैप करें।','Expand a member and tap an answer to change it.')}</p>
+${people.map((a,i)=>'<details><summary>'+member(i)+' · '+esc(a[0])+' ('+a.filter(Boolean).length+'/40)</summary>'+a.map((v,j)=>'<button class="answer" data-id="'+(40*i+j)+'"><small>'+(j+1)+'. '+questions[j][en]+'</small>'+esc(answer(j+1,v)||'—')+'</button>').join('')+'</details>').join('')}
+<div class="note" id="consent">
+<strong>${t('बिना PDF के भेजें','Submit without a PDF')}</strong><br>
+${t('भेजने पर CN, CHN और सभी सदस्यों के भरे हुए उत्तर निजी सहायता के लिए विश्वास दीक्षित को मिलेंगे। दस्तावेज़ नंबर नहीं भेजे जाएंगे। यह सरकारी जमा नहीं है। रिकॉर्ड 30 दिन तक उपलब्ध रहेगा। तभी भेजें जब सभी सदस्यों या अभिभावकों की अनुमति हो।','Vishwas Dixit will receive CN, CHN and all completed answers for private assistance. Document numbers are excluded. This is not an official submission. Records are accessible for 30 days. Submit only with permission from all members or their guardians.')}
+<button class="go wide" id="send">${t('सहमति देकर भेजें','Agree and submit')}</button></div>
+<div id="result" role="status"></div>
+<p class="note">${t('एक PDF में घर के सभी सदस्यों के 40 सवाल और भरे हुए उत्तर होंगे। आधार, वोटर आईडी और पासपोर्ट के नंबर शामिल नहीं होंगे। साझा करने से पहले सभी की अनुमति लें।','One PDF includes all 40 questions and completed answers for every member. Aadhaar, voter ID and passport numbers are excluded. Get everyone’s permission before sharing.')}</p>
+<button class="go wide" id="make">${t('परिवार की PDF बनाएँ','Create family PDF')}</button>
+<p id="hint" role="status"></p>
+<div id="ready" hidden><p>${t('निजी सहायता • विश्वास दीक्षित, 9336463647। साझा करने से पहले प्राप्तकर्ता जाँचें।','Private assistance • Vishwas Dixit, 9336463647. Check the recipient before sharing.')}</p>
+<button class="go wide" id="native" hidden>${t('PDF साझा करें','Share PDF')}</button>
+<button class="wide" id="save">${t('PDF डाउनलोड करें','Download PDF')}</button>
+<a class="wide" id="wa" href="https://wa.me/919336463647" target="_blank" rel="noopener noreferrer">${t('WhatsApp खोलें','Open WhatsApp')} · 9336463647 ↗</a>
+<small>${t('चैट लिंक से PDF अपने आप नहीं जुड़ती।','The chat link opens WhatsApp without attaching the file.')}</small>
+</div>
+
+<button class="link wide" id="clear">${t('सभी उत्तर मिटाएँ','Clear worksheet')}</button>`
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{page=Number(b.dataset.id);editing=true;render()})
+$('#home').onclick=()=>{page=-1;render()}
+const hint=$('#hint')
+function confirmed(){
+ $('#consent').hidden=true
+ $('#result').className='note'
+ $('#result').textContent=t('जानकारी भेज दी गई। रसीद ','Submitted. Receipt ')+receipt
+}
+if(receipt)confirmed()
+$('#send').onclick=async()=>{
+ if(busy||receipt)return
+ if(!people.some(a=>a.some(v=>v.trim()))){$('#result').textContent=t('पहले कम से कम एक उत्तर भरें।','Fill in at least one answer first.');return}
+ busy=true
+ const button=$('#send');button.disabled=true
+ $('#result').textContent=t('भेज रहे हैं…','Submitting…')
+ const current=requestId
+ try{
+ const res=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:current,chn,cn,people,consent:true}),signal:AbortSignal.timeout(30000)})
+ if(!res.ok)throw Error()
+ const data=await res.json()
+ if(!data.receipt)throw Error()
+ if(current===requestId){receipt=data.receipt;remember();if($('#consent'))confirmed()}
+ }catch{if($('#result'))$('#result').textContent=t('पुष्टि नहीं मिली। इंटरनेट जाँचकर दोबारा भेजें।','No confirmation. Check your connection and retry.')}
+ finally{button.disabled=false;busy=false}
+}
+
+function householdRows(){
+ return people.flatMap((a,i)=>questions.map((q,j)=>[
+  member(i),t('प्रश्न ','Question ')+(j+1)+'. '+q[en],
+  t('उत्तर — ','Answer — ')+(a[j]?answer(j+1,a[j]):t('उत्तर नहीं दिया','Not answered'))
+ ]))
+}
+let file=null
+const sharePDF=$('#native'),save=$('#save'),make=$('#make'),ready=$('#ready')
+make.onclick=()=>{
+ try{
+  file=makePDF(householdRows())
+  const native=!!navigator.share&&!!navigator.canShare?.({files:[file]})
+  sharePDF.hidden=!native;ready.hidden=false;make.hidden=true
+  hint.textContent=native?t('PDF साझा करें दबाएँ। WhatsApp चुनें और 9336463647 पर भेजें।','Tap Share PDF, choose WhatsApp and select 9336463647.'):t('PDF डाउनलोड करें। WhatsApp खोलकर 📎 से Ghar-2027.pdf जोड़ें और भेजें।','Download the PDF, open WhatsApp and attach Ghar-2027.pdf as a document.')
+  hint.scrollIntoView({block:'center'})
+ }catch{hint.textContent=t('PDF नहीं बन सकी। फिर कोशिश करें।','Could not create the PDF. Please try again.')}
+}
+sharePDF.onclick=async()=>{
+ try{await navigator.share({files:[file]})}
+ catch(e){if(e.name!=='AbortError')hint.textContent=t('PDF डाउनलोड करके WhatsApp में दस्तावेज़ के रूप में जोड़ें।','Download the PDF and attach it in WhatsApp.')}
+}
+save.onclick=()=>{
+ const link=document.createElement('a'),url=URL.createObjectURL(file)
+ link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+$('#clear').onclick=()=>{if(confirm(t('सभी स्थानीय उत्तर मिटाएँ?','Erase local answers?')))discard()}
+ }
+try{
+ const saved=JSON.parse(sessionStorage.getItem(draftKey))
+ if(saved&&Array.isArray(saved.people)&&saved.people.length<=100&&saved.people.every(a=>Array.isArray(a)&&a.length===40&&a.every(v=>typeof v==='string'))&&Number.isInteger(saved.page)&&saved.page>=-1&&saved.page<=saved.people.length*40){
+ ;({en,page,people,chn,cn,size,editing,receipt,requestId}=saved)
+ }
+}catch{}
+function changed(e){
+ if(e.target.id==='docnum')return
+ if(page<0)readHome()
+ requestId=crypto.randomUUID();receipt='';remember()
+}
+card.addEventListener('input',changed)
+card.addEventListener('change',changed)
+render()
+</script></html>
+

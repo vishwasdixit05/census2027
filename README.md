@@ -1,10 +1,6 @@
-# Ghar • Census 2027 preparation
+# Ghar
+Independent family worksheet. GitHub Pages forwards the form and admin links to the hosted application. The public form is at https://ghar-family-2027-vd.roancity7.chatgpt.site/ and owner login at https://ghar-family-2027-vd.roancity7.chatgpt.site/admin.
 
-Independent Hindi and English practice worksheet. No government affiliation. The 40 topics are adapted from https://toolninja.in/tools/census-2027-questions.
+The application keeps a draft in session storage for same-tab refresh. Clear it on shared devices. Document number fields are memory-only and excluded from submissions and PDFs. Sending a household to the administrator requires explicit consent. A PDF is optional and includes all members. Records are encrypted in private file storage, available for 30 days and purged on the next admin listing after expiry. Submitted copies are separate from drafts. The admin can search by CN, CHN or receipt and delete a record.
 
-Open index.html directly or use GitHub Pages. Closing or refreshing the tab clears answers. Contact details are optional. Checking a document lets you enter a temporary number for personal reference. These document number fields are excluded from the PDF. Avoid entering sensitive numbers in other fields.
-
-At review, tap Create family PDF. All members and all 40 questions are included automatically with completed answers. Document numbers stay out of the PDF. Get everyone’s permission before sharing. Supported browsers offer a file share sheet. Select WhatsApp, choose Vishwas Dixit at 9336463647 and verify the recipient before sending. Otherwise download Ghar-2027.pdf, open the chat and attach the file manually. Protect any downloaded copies.
-
-The worksheet does not submit responses to a server. The legacy admin server is separate and unused by this form.
-
+worksheet.html contains the frontend source for the hosted application. It requires the hosted backend for submissions. The old Node server is unused.
